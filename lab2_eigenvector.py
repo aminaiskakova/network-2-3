@@ -1,11 +1,9 @@
-"""ЛР 2. Центральность в собственных векторах для графа из 26 вершин."""
-
 from pathlib import Path
 
 import matplotlib
 import networkx as nx
 
-matplotlib.use("Agg")  # Сохраняем рисунок в PNG, не открывая окно.
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
@@ -13,17 +11,15 @@ OUTPUT_DIR = Path(__file__).resolve().parent / "results"
 
 
 def build_graph():
-    """Создаёт вручную заданный цикл с пятью дополнительными рёбрами."""
-    # Это порядок обхода рёбер по кольцу, а не порядок точек на графике.
     cycle = [
         2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 12, 11, 13,
         15, 14, 16, 17, 18, 19, 20, 21, 22, 23, 25, 24, 26,
     ]
     graph = nx.cycle_graph(cycle)
     graph.add_edges_from([
-        (12, 13), (13, 14),  # Два треугольника у центральной вершины.
-        (25, 26), (26, 1),   # Два треугольника у замыкания кольца.
-        (7, 19),            # Связь между двумя ветвями, ближе к центру.
+        (12, 13), (13, 14),
+        (25, 26), (26, 1),
+        (7, 19),
     ])
     return graph
 
@@ -34,10 +30,8 @@ def main():
     if set(graph) != set(nodes) or not nx.is_connected(graph):
         raise ValueError("Граф должен быть связным и содержать вершины от 1 до 26.")
 
-    # Две похожие области графа замедляют сходимость степенного метода.
     centrality = nx.eigenvector_centrality(graph, max_iter=50_000, tol=1e-12)
 
-    # Никакой сортировки по центральности: ось X задана номерами вершин.
     values = [centrality[node] for node in nodes]
     segments = ((1, 6, -1), (6, 13, 1), (13, 20, -1), (20, 26, 1))
     for start, end, direction in segments:

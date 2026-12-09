@@ -1,5 +1,3 @@
-"""ЛР 3. Сравнение фактической и ожидаемой средней степени графа G(n, p)."""
-
 from math import isclose
 from pathlib import Path
 
@@ -19,7 +17,6 @@ OUTPUT_DIR = Path(__file__).resolve().parent / "results"
 def main():
     graph = nx.gnp_random_graph(N, P, seed=SEED, directed=False)
 
-    # Степень вершины — сколько рёбер к ней подходит.
     degrees = [degree for _, degree in graph.degree()]
     edge_count = graph.number_of_edges()
     total_degree = sum(degrees)
@@ -31,7 +28,6 @@ def main():
     absolute_difference = abs(actual_mean - expected_mean)
     relative_difference = 100 * absolute_difference / expected_mean
 
-    # Проверка: каждое ребро прибавляет единицу к степени каждого из двух концов.
     mean_from_edges = 2 * edge_count / N
     if not isclose(actual_mean, mean_from_edges):
         raise ValueError("Средние степени, рассчитанные двумя способами, не совпали.")
@@ -46,7 +42,6 @@ def main():
     print(f"Относительное отклонение: {relative_difference:.2f}%")
 
     fig, ax = plt.subplots(figsize=(9, 4.5), layout="constrained")
-    # Границы интервалов на полуцелых числах: столбец для каждой целой степени.
     bins = [degree - 0.5 for degree in range(min(degrees), max(degrees) + 2)]
     ax.hist(degrees, bins=bins, color="#4c88b8", edgecolor="white")
     ax.axvline(actual_mean, color="#153c61", label=f"По графу: {actual_mean:.3f}")
